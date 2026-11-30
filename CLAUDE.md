@@ -359,8 +359,16 @@ override only what you mean to stub. The same applies to
 ### Published v2.2 dependency
 
 Both Actions pin published `@libum-llc/pipelines-core@2.0.0` and Symitar
-`1.30.0`. Use `pnpm install --frozen-lockfile`; do not substitute workspace
+`1.31.2`. A scoped pnpm override keeps core on the same Symitar instance until
+core 2.0.1 is published; then bump core and remove that override. Use `pnpm install --frozen-lockfile`; do not substitute workspace
 symlinks or ignore lock drift. CI uses GitHub Packages with `NODE_AUTH_TOKEN`;
 no Git source checkout or Git credential helper is needed. Rebuild and commit
 `dist/` after dependency changes. Consumers run that inlined bundle without
 registry credentials.
+
+### Dependency security
+
+CI runs `pnpm audit --audit-level low`. The glob and minimatch overrides remove
+vulnerable transitive versions still selected by test tooling. Keep them until
+upstream dependency ranges select patched releases without overrides.
+The undici override also patches the HTTP client used by `@actions/github`.
