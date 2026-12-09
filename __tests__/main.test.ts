@@ -1,3 +1,4 @@
+import { QuestSessionError } from '@libum-llc/symitar';
 import * as core from '@actions/core';
 
 import {
@@ -329,6 +330,19 @@ describe('main', () => {
       await run();
 
       expect(mockSetFailed).toHaveBeenCalledWith('Rollback operations failed');
+    });
+
+    it('reports structured Quest timeout details', async () => {
+      mockRunSynchronizeDirectoryTask.mockRejectedValue(
+        new QuestSessionError('OPERATION_TIMEOUT_OUTCOME_UNKNOWN', 'unknown'),
+      );
+      await run();
+      expect(mockSetFailed).toHaveBeenCalledWith(
+        'OPERATION_TIMEOUT_OUTCOME_UNKNOWN',
+      );
+      expect(mockError.mock.calls.flat().join('\n')).toContain(
+        '"operationOutcome":"unknown"',
+      );
     });
 
     it('maps a plain Error to setFailed using the error message', async () => {

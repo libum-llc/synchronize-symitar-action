@@ -1,6 +1,6 @@
 {
   "name": "synchronize-symitar-action",
-  "version": "2.2.1",
+  "version": "2.2.2",
   "packageManager": "pnpm@10.20.0",
   "description": "GitHub Action to synchronize a directory on the Jack Henry\u2122 credit union core platform",
   "main": "src/main.ts",
@@ -29,8 +29,8 @@
   "dependencies": {
     "@actions/core": "^2.0.3",
     "@actions/github": "^6.0.1",
-    "@libum-llc/pipelines-core": "2.0.0",
-    "@libum-llc/symitar": "1.31.2"
+    "@libum-llc/pipelines-core": "2.0.3",
+    "@libum-llc/symitar": "1.31.4"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
@@ -52,10 +52,9 @@
   },
   "pnpm": {
     "overrides": {
-      "@libum-llc/pipelines-core>@libum-llc/symitar": "1.31.2",
       "minimatch@>=7 <11.0.1": "^11.0.10",
-      "glob@>=9 <13.0.7": "^13.0.7",
-      "undici@<6.29.1": "^6.29.1"
+      "undici@<6.29.1": "^6.29.1",
+      "glob@>=9 <14.0.6": "14.0.6"
     }
   }
 }
