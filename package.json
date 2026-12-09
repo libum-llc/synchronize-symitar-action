@@ -29,8 +29,8 @@
   "dependencies": {
     "@actions/core": "^2.0.3",
     "@actions/github": "^6.0.1",
-    "@libum-llc/pipelines-core": "2.0.2",
-    "@libum-llc/symitar": "1.31.3"
+    "@libum-llc/pipelines-core": "2.0.3",
+    "@libum-llc/symitar": "1.31.4"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
@@ -55,9 +55,6 @@
       "minimatch@>=7 <11.0.1": "^11.0.10",
       "undici@<6.29.1": "^6.29.1",
       "glob@>=9 <14.0.6": "14.0.6"
-    },
-    "patchedDependencies": {
-      "@libum-llc/symitar@1.31.3": "patches/@libum-llc__symitar@1.31.3.patch"
     }
   }
 }
