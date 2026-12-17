@@ -98,9 +98,7 @@ function resolveWorkspacePath(): string {
 /**
  * Parses a list-shaped action input.
  *
- * Deliberately more permissive than the Azure extension's equivalent, which
- * only splits on commas because it reads these lists out of a YAML config file
- * that has already been parsed into arrays. `action.yml` inputs are always
+ * Action inputs are always
  * plain strings, so `install-poweron-list`, `validate-ignore-list` and
  * `preserve-server-files` have accepted a comma-delimited string, a
  * newline-delimited block, or a `- ` prefixed YAML block sequence since v1 -
@@ -353,6 +351,7 @@ export function loadSynchronizeConfig(): SynchronizeActionConfig {
   const reinstallDependentPowerOns = getBoolInput(
     'reinstallDependentPowerOns',
     false,
+    true,
   );
   const syncModeInput = getInput('syncMode', true);
 

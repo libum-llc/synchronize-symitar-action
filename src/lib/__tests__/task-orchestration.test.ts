@@ -78,7 +78,9 @@ describe('task-orchestration', () => {
   });
 
   describe('loadSynchronizeConfig', () => {
-    it('keeps dependent reinstalls opt-in and reads the declared action input', () => {
+    it('reinstalls dependents by default with an explicit opt-out', () => {
+      expect(loadSynchronizeConfig().reinstallDependentPowerOns).toBe(true);
+      setActionInputs({ 'reinstall-dependent-powerons': 'false' });
       expect(loadSynchronizeConfig().reinstallDependentPowerOns).toBe(false);
       setActionInputs({ 'reinstall-dependent-powerons': 'true' });
       expect(loadSynchronizeConfig().reinstallDependentPowerOns).toBe(true);
@@ -313,6 +315,14 @@ describe('task-orchestration', () => {
         'should default %s to false when unset',
         (_inputName, field) => {
           expect(loadSynchronizeConfig()[field]).toBe(false);
+        },
+      );
+
+      it.each(['pull-preserved-only', 'reinstall-dependent-powerons'])(
+        'rejects malformed %s values before connecting',
+        (name) => {
+          setActionInputs({ [name]: 'true,' });
+          expect(() => loadSynchronizeConfig()).toThrow(name);
         },
       );
 

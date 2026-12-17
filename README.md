@@ -13,6 +13,7 @@ GitHub Action to synchronize a directory on the Jack Henry™ credit union core 
 - [Usage](#usage)
   - [Symitar Connection and Host Trust](#symitar-connection-and-host-trust)
   - [Basic Example](#basic-example)
+  - [Deploying a Merged Pull Request](#deploying-a-merged-pull-request)
   - [Synchronizing Other Directory Types](#synchronizing-other-directory-types)
   - [Using Mirror Mode](#using-mirror-mode)
   - [Preserving Server-Managed Files](#preserving-server-managed-files)
@@ -35,7 +36,7 @@ include the label for the runner that can reach Symitar.
 
 ### Symitar Connection and Host Trust
 
-The Symitar connector uses SSH in v2.2; this does not restrict future protocols. `connection-type` and `symitar-app-port` remain accepted but are ignored in this release. Omit them from new workflows. A future protocol selection must not silently reinterpret retained legacy values.
+The Symitar connector uses SSH in v2.3; this does not restrict future protocols. `connection-type` and `symitar-app-port` remain accepted but are ignored in this release. Omit them from new workflows. A future protocol selection must not silently reinterpret retained legacy values.
 
 Provide both AIX/SSH and Symitar credentials. Set `ssh-host-key` to the base64 field of an administrator-approved SSH public key, or provision the agent service account's `~/.ssh/known_hosts` with `ssh-keygen` available. The key is not a private key, a SHA256 fingerprint, or a complete `known_hosts` line. Unknown or changed trust fails with an error; the action never prompts for `yes` or accepts a new key automatically.
 
@@ -57,7 +58,7 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Synchronize PowerOns
         uses: libum-llc/synchronize-symitar-action@v2
@@ -74,6 +75,57 @@ jobs:
           sync-mode: push
           dry-run: false
 ```
+
+### Deploying a Merged Pull Request
+
+Use the same action for automatic deployments on merge and manual runs by PR number. Run the workflow on the PR's target branch. Start with a dry run and review the plan before setting `dry-run: false`.
+
+```yaml
+name: Deploy merged PowerOns
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr:
+        description: Merged PR number
+        required: true
+        type: string
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: self-hosted
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: libum-llc/synchronize-symitar-action@v2
+        with:
+          deployment-scope: pull-request
+          pull-request-id: ${{ inputs.pr || 'auto' }}
+          github-token: ${{ github.token }}
+          directory-type: powerOns
+          sync-mode: push
+          dry-run: true
+          install-poweron-list: EXAMPLE.PO
+          symitar-hostname: symitar.example.com
+          sym-number: 627
+          symitar-user-number: 1995
+          symitar-user-password: ${{ secrets.SYMITAR_USER_PASSWORD }}
+          ssh-username: libum
+          ssh-password: ${{ secrets.SSH_PASSWORD }}
+          ssh-host-key: ${{ vars.SYMITAR_SSH_HOST_KEY }}
+          api-key: ${{ secrets.API_KEY }}
+```
+
+Automatic selection also supports a push when exactly one merged PR matches the pushed tip and branch. It only deploys that PR. For a fork PR without access to secrets, use a trusted manual run after merge.
+
+The action reads the [PR file list](https://docs.github.com/en/rest/pulls/pulls#list-pull-requests-files) and stages committed bytes from the merge. Only changed direct children of the chosen directory are eligible. Preserved files, removals and old rename paths stay untouched on Symitar. Unchanged PowerOns provide validation and include context. More than 3,000 PR files, incomplete history or a selected file changed or removed on the target branch block deployment. Refresh the checkout if the branch advances. Normal host comparison still determines which eligible files need uploading.
 
 ### Synchronizing Other Directory Types
 
@@ -174,7 +226,7 @@ jobs:
       contents: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.commit_branch || 'main' }}
 
@@ -219,7 +271,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Required so the action can push the pull request branch.
           fetch-depth: 0
@@ -265,13 +317,14 @@ If your organization requires pull requests to be opened by a real account (for 
 
 ### Drift Detection
 
-When `sync-mode: pull` and `pull-preserved-only: true`, the action reports server files that differ from git but do not match `preserve-server-files`. These outliers are not pulled.
+When `sync-mode: pull` and `pull-preserved-only: true`, the action reports server files that differ from git but do not match `preserve-server-files`. These outliers are excluded from transfer. Run an actual pull in a clean checkout to inspect drift. A dry run can return zero outliers even when files are excluded.
 
 ```yaml
 jobs:
   detect-drift:
     runs-on: self-hosted
     steps:
+      - uses: actions/checkout@v7
       - id: pull
         uses: libum-llc/synchronize-symitar-action@v2
         with:
@@ -285,6 +338,7 @@ jobs:
           ssh-host-key: ${{ vars.SYMITAR_SSH_HOST_KEY }}
           api-key: ${{ secrets.API_KEY }}
           sync-mode: pull
+          dry-run: false
           pull-preserved-only: true
           preserve-server-files: |
             - RD.*
@@ -325,7 +379,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout release branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.release_branch || 'main' }}
 
@@ -375,7 +429,7 @@ preserve-server-files: |
   - PFR.*
 ```
 
-Preservation patterns support exclusions: `*, !CUSTOM.*` preserves everything except `CUSTOM.*`. A negative pattern only removes matches from the positive selection; `!CUSTOM.*` alone selects nothing. Quote `!` values in YAML. These are glob patterns, not regular expressions. Patterns without `!` retain their behavior.
+Preservation patterns support exclusions: `*, !CUSTOM.*` preserves everything except `CUSTOM.*`. A negative pattern only removes matches from the positive selection; `!CUSTOM.*` alone selects nothing. Quote the whole inline string if it starts with a YAML special character. In a literal block (`|`), enter the patterns without quotes. These are glob patterns, not regular expressions. Patterns without `!` retain their behavior.
 
 Leading `- ` markers are stripped and blank entries are dropped. `validate-poweron-action` parses its list inputs the same way.
 
@@ -385,6 +439,8 @@ Leading `- ` markers are stripped and blank entries are dropped. `validate-power
 
 | Input                   | Description                                                                                                       | Required | Default                                              |
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------- | -------- | ---------------------------------------------------- |
+| `deployment-scope` | `directory` or `pull-request` (push only) | No | `directory` |
+| `pull-request-id` | Merged PR number or automatic event selection | No | `auto` |
 | `directory-type`        | Type of Symitar directory: `powerOns`, `letterFiles`, `dataFiles`, `helpFiles`                                    | Yes      | -                                                    |
 | `symitar-hostname`      | The endpoint by which you connect to the Symitar host                                                             | Yes      | -                                                    |
 | `sym-number`            | The directory (aka Sym) number for your connection. A whole number between 0 and 999; anything else is rejected as a typo. | Yes      | -                                                    |
@@ -395,12 +451,12 @@ Leading `- ` markers are stripped and blank entries are dropped. `validate-power
 | `ssh-port`              | The port to connect to the SSH server                                                                             | No       | `22`                                                 |
 | `ssh-host-key` | Approved SSH host public key base64 field; otherwise use preconfigured known_hosts. | No | - |
 | `api-key`               | Your PowerOn Pipelines API Key from [Libum Portal](https://portal.libum.io)                                       | Yes      | -                                                    |
-| `symitar-app-port`      | Compatibility input, accepted but ignored in v2.2. Configure `ssh-port` instead. | No       | -                                                    |
-| `connection-type`       | Compatibility input, accepted but ignored in v2.2. Every value uses the Symitar connector over SSH. | No       | `ssh`                                                |
+| `symitar-app-port`      | Compatibility input, accepted but ignored since v2.2. Configure `ssh-port` instead. | No       | -                                                    |
+| `connection-type`       | Compatibility input, accepted but ignored since v2.2. Every value uses the Symitar connector over SSH. | No       | `ssh`                                                |
 | `local-directory-path`  | Local directory path containing files to synchronize                                                              | No       | Standard path for the selected directory type        |
 | `sync-mode`             | Synchronization mode: `push`, `pull`, or `mirror`                                                                 | Yes      | -                                                    |
 | `skip-validation`       | Skip PowerOn validation before a push or mirror. Only applies to `powerOns`. Dry runs skip validation; real installs still compile.                     | No       | `false`                                              |
-| `reinstall-dependent-powerons` | Reinstall listed parent PowerOns when their includes change. | No | `false` |
+| `reinstall-dependent-powerons` | Reinstall listed parent PowerOns when their includes change. | No | `true` |
 | `sync-method`           | Transport method: `sftp` or `rsync`                                                                               | No       | `sftp`                                               |
 | `sftp-concurrency`      | Number of concurrent SFTP transfers. Only applies when `sync-method` is `sftp`                                    | No       | `4`                                                  |
 | `dry-run`               | Shows proposed changes without applying them                                                                      | No       | `true`                                               |
@@ -418,7 +474,7 @@ Leading `- ` markers are stripped and blank entries are dropped. `validate-power
 | `pull-request-target-branch` | Base branch the pull request targets. The fallback applies only when the workflow is running on a branch — see [Opening a Pull Request Instead of Committing](#opening-a-pull-request-instead-of-committing). | No       | `commit-branch`, then the checked-out branch         |
 | `pull-request-title`    | Title of the pull request opened when `create-pull-request` is enabled                                            | No       | `chore: sync server-managed Symitar files`           |
 | `pull-request-body`     | Body of the pull request opened when `create-pull-request` is enabled                                             | No       | `Auto-generated pull of server-managed Symitar files.` |
-| `github-token`          | Token used to open the pull request. Needs `pull-requests: write`. Required whenever `create-pull-request` is `true`; the run fails before contacting Symitar if it is missing. | No       | `''`                                                 |
+| `github-token` | Required for PR deployments (contents and pull requests read) and PR creation (pull requests write). | Conditional | |
 | `debug`                 | Enable debug logging for Symitar clients                                                                          | No       | `false`                                              |
 
 `dry-run: true` plans changes without validation, transfer, installation, deletion, commits, or PR creation. It still connects, checks licensing, reads remote state, and compares checksums. A successful preview does not prove a real transfer or compilation will succeed.
@@ -427,7 +483,9 @@ Synchronization compares and verifies original bytes, including same-size edits 
 
 SFTP is the default. For `sync-method: rsync`, install `rsync` and `sshpass`; Windows also requires working WSL with Bash and `setsid`. `setsid` lets cancellation stop the transfer's process group before recovery. Dry runs use SFTP planning and do not test rsync execution.
 
-Set `reinstall-dependent-powerons: true` to install or reinstall listed parent PowerOns when a direct or nested include changes. Include complete source/include trees in the artifact. Dry runs explicitly name proposed parent reinstalls. The option defaults to `false`; `files-reinstalled` is a subset of `files-installed`, and dry-run counts describe planned actions, not completed installations.
+When a direct or nested include changes, the action installs or reinstalls affected parents in `install-poweron-list` by default. Supply complete include trees or set `reinstall-dependent-powerons: false` for partial artifacts. Dry runs name proposed reinstalls. The `files-installed` count includes `files-reinstalled`.
+
+For restricted pulls, set `pull-preserved-only: true`. Otherwise all remote files are eligible even with preservation patterns. To exclude lock files and credit reports, use `preserve-server-files: "*,!*.lock,!.lock*,!CREDITREPORT*"`. The last matching rule wins. The initial scan lists remote names before filtering.
 
 ### Outputs
 
@@ -476,7 +534,7 @@ Please share your thoughts with us through our [Feedback Portal](https://feedbac
 ### PowerOn Source Line Endings
 
 Prepare PowerOn source and includes with LF endings. The Symitar compiler may
-reject CRLF source, and v2.2 validates and synchronizes the saved bytes without
+reject CRLF source, and v2.3 validates and synchronizes the saved bytes without
 normalizing them. For a repository whose PowerOn text lives in `REPWRITERSPECS`,
 use this `.gitattributes` rule:
 
