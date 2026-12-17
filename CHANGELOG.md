@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.0
+
+- Adopt pipelines-core 2.1.0 and Node 24 types. Use Symitar in connection logs and distinguish logout warnings from task failures.
+- Deploy merged GitHub PRs automatically or by number with a target-branch freshness check.
+- Reinstall listed PowerOn parents by default when includes change. Set `reinstall-dependent-powerons: false` for partial source trees.
+- Warn on unrestricted pulls with preservation rules and report exclusion counts for ordered pull filters.
+
 ## 2.2.4
 
 - Update to pipelines-core 2.0.5 and Symitar 1.31.6, with compiled preservation rules and indexed exact-name matching for large synchronization scopes.

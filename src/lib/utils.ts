@@ -34,15 +34,19 @@ export const getInput = (name: string, required: boolean): string =>
   core.getInput(toActionInputName(name), { required });
 
 /**
- * Gets a boolean input from the GitHub Actions runner, defaulting to false
+ * Gets a boolean input from the GitHub Actions runner, using the supplied default
  * when the input is not set
  * @param name The name of the boolean input
  * @param required Whether the input is required or not
  */
-export const getBoolInput = (name: string, required = false): boolean => {
+export const getBoolInput = (
+  name: string,
+  required = false,
+  defaultValue = false,
+): boolean => {
   const inputName = toActionInputName(name);
   if (!core.getInput(inputName, { required })) {
-    return false;
+    return defaultValue;
   }
   return core.getBooleanInput(inputName);
 };

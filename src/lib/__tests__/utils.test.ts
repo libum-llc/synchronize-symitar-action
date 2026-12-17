@@ -49,6 +49,8 @@ const INPUT_NAME_MAPPING: Array<[pipelinesName: string, actionName: string]> = [
   ['localDirectoryPath', 'local-directory-path'],
   ['connectionType', 'connection-type'],
   ['syncMode', 'sync-mode'],
+  ['deploymentScope', 'deployment-scope'],
+  ['pullRequestId', 'pull-request-id'],
   ['isDryRun', 'dry-run'],
   ['symitarHostname', 'symitar-hostname'],
   ['symitarAppPort', 'symitar-app-port'],

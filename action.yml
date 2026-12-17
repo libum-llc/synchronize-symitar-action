@@ -14,12 +14,20 @@ inputs:
     description: 'The local directory path containing files to synchronize. If not specified, defaults to the standard path for the selected directory type (e.g., REPWRITERSPECS/ for PowerOns)'
     required: false
   connection-type:
-    description: 'Compatibility input; accepted but ignored in v2.2. The Symitar connector currently uses SSH regardless of this value.'
+    description: 'Compatibility input; accepted but ignored since v2.2. The Symitar connector currently uses SSH regardless of this value.'
     required: false
     default: 'ssh'
   sync-mode:
     description: 'Synchronization mode: push (upload only), pull (download only), or mirror (exact sync - deletes extra files on Symitar)'
     required: true
+  deployment-scope:
+    description: 'Use directory for normal sync or pull-request to push files changed by a merged GitHub PR.'
+    required: false
+    default: 'directory'
+  pull-request-id:
+    description: 'Merged PR number, or auto for a merged pull_request closed event or a push ending at a PR merge.'
+    required: false
+    default: 'auto'
   dry-run:
     description: 'If true, shows proposed changes without applying them'
     required: false
@@ -28,7 +36,7 @@ inputs:
     description: 'The Symitar server hostname or IP address'
     required: true
   symitar-app-port:
-    description: 'Compatibility input; accepted but ignored in v2.2. Configure ssh-port for the current Symitar connector transport.'
+    description: 'Compatibility input; accepted but ignored since v2.2. Configure ssh-port for the current Symitar connector transport.'
     required: false
   ssh-username:
     description: 'AIX SSH credential required by the current Symitar connector regardless of legacy connection-type.'
@@ -113,7 +121,7 @@ inputs:
     required: false
     default: 'Auto-generated pull of server-managed Symitar files.'
   github-token:
-    description: 'Token used to open the pull request when create-pull-request is enabled. Needs `pull-requests: write` - the default GITHUB_TOKEN only has it when the job grants that permission. Required whenever create-pull-request is true; the run fails before contacting Symitar if it is missing.'
+    description: 'PR deployments require contents: read and pull-requests: read. For create-pull-request, supply a token to open the PR. Needs `pull-requests: write` - the default GITHUB_TOKEN only has it when the job grants that permission. Required whenever create-pull-request is true; the run fails before contacting Symitar if it is missing.'
     required: false
     default: ''
   skip-validation:
@@ -121,9 +129,9 @@ inputs:
     required: false
     default: 'false'
   reinstall-dependent-powerons:
-    description: 'Opt in to reinstall listed PowerOn parents when a direct or nested include changes. Requires complete include trees in the artifact. Dry runs name affected parents; defaults to false.'
+    description: 'Reinstall listed PowerOn parents when a direct or nested include changes. Disable for partial source trees.'
     required: false
-    default: 'false'
+    default: 'true'
   sync-method:
     description: 'The transport method for file synchronization: sftp (default) or rsync'
     required: false

@@ -345,7 +345,7 @@ the token.
   checks across them break silently.
 - `@actions/core` — GitHub Actions toolkit, reached through
   `github-task-host.ts` and `utils.ts`
-- `@actions/github` — Octokit, reached only through `github-pull-request.ts`
+- `@actions/github` — Octokit for PR creation and merged PR deployments
 
 ### Testing notes
 
@@ -356,10 +356,10 @@ which makes suites vacuous rather than failing. Spread `jest.requireActual` and
 override only what you mean to stub. The same applies to
 `jest.mock('@libum-llc/symitar', ...)`, since core imports it too.
 
-### Published v2.2 dependency
+### Published v2.3 dependency
 
-Both Actions target `@libum-llc/pipelines-core@2.0.5` and Symitar
-`1.31.6`. Resolve the Action release lockfiles against published core 2.0.5.
+Both Actions target `@libum-llc/pipelines-core@2.1.0` and Symitar
+`1.31.6`. Resolve the Action release lockfiles against published core 2.1.0.
 Symitar 1.31.4 includes the configured SFTP deadline fix upstream; no local
 SDK patch is needed. Keep both exact SDK dependencies aligned.
 The former scoped Symitar override is no longer needed. Use `pnpm install --frozen-lockfile`; do not substitute workspace

@@ -1,7 +1,6 @@
 import * as core from '@actions/core';
 
 import {
-  runSynchronizeDirectoryTask,
   AuthenticationError,
   ConfigError,
   ConnectionError,
@@ -12,6 +11,7 @@ import {
   ValidationError,
 } from '@libum-llc/pipelines-core';
 
+import { runDeployment } from './lib/github-deployment';
 import { exitWhenFlushed } from './lib/exit';
 import { createSynchronizeDependencies } from './synchronize/dependencies';
 import { version } from '../package.json';
@@ -161,9 +161,7 @@ export async function run(): Promise<void> {
   core.info(`${logPrefix} Starting Symitar synchronization (v${version})`);
 
   try {
-    const message = await runSynchronizeDirectoryTask(
-      createSynchronizeDependencies(),
-    );
+    const message = await runDeployment(createSynchronizeDependencies());
     core.info(`${logPrefix} ${message}`);
   } catch (error) {
     reportFailure(error);
