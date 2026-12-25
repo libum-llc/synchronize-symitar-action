@@ -22,8 +22,9 @@ In the `symitar-integration` environment, configure:
   the runner service account's `~/.ssh/known_hosts`. Never automatically accept
   an unknown key. Preflight performs no login.
 
-Relevant trusted branch pushes run the suite and attach results to the PR.
-Manual dispatch is also supported. Fork PRs and Dependabot do not run it.
+Relevant pushes to `main` and manual dispatches on `main` run the live suite.
+PRs run offline CI only. Restrict the integration environment to `main` and
+require reviewer approval in repository settings.
 Never blindly rerun a failed job: rerun attempts are blocked. Review the cause
 and any remaining fixture journal before a fresh dispatch. No test changes
 credentials, injects authentication failures, or retries a failed connection.

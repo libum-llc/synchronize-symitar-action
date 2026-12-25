@@ -293,8 +293,8 @@ what consumers run, and they never run `pnpm install`. Two consequences:
 
 ### Live integration
 
-`.github/workflows/live-integration.yml` runs on trusted branch pushes and
-manual dispatch. It tests the committed Action bundle through the Symitar
+`.github/workflows/live-integration.yml` runs on relevant main pushes and
+manual dispatch on main. It tests the committed Action bundle through the Symitar
 connector; legacy selector and credential-rejection cases stay offline.
 Licensing alone is simulated with the configured organization ID. No real API
 key is needed. Approved host trust is required through SYMITAR_SSH_HOST_KEY or
