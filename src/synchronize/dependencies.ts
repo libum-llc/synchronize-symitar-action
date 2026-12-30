@@ -2,7 +2,7 @@ import {
   createQuestClient,
   validateApiKey,
   type SynchronizeDirectoryTaskDependencies,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 
 import { createGitHubPullRequestPublisher } from '../lib/github-pull-request';
 import { createGitHubTaskHost } from '../lib/github-task-host';

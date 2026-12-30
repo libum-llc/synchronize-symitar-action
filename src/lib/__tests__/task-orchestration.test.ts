@@ -1,13 +1,13 @@
 import * as childProcess from 'child_process';
 import { tmpdir } from 'os';
 
+import { getDirectoryConfig } from '@libum-llc/pipelines-core';
 import {
   ConfigError,
-  getDirectoryConfig,
   getLocalDirectoryPath,
   InputError,
   SymNumberError,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 
 import { createGitHubTaskHost } from '../github-task-host';
 

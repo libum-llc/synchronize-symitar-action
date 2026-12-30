@@ -9,7 +9,7 @@ import {
   wrapError,
   SymNumberError,
   ValidationError,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 
 import { runDeployment } from './lib/github-deployment';
 import { exitWhenFlushed } from './lib/exit';

@@ -13,7 +13,7 @@ import { context, getOctokit } from '@actions/github';
 import {
   runSynchronizeDirectoryTask,
   type SynchronizeDirectoryTaskDependencies,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 import { runDeployment } from '../github-deployment';
 import { getInput } from '../utils';
 
@@ -22,8 +22,8 @@ jest.mock('@actions/github', () => ({
   getOctokit: jest.fn(),
 }));
 jest.mock('../utils', () => ({ getInput: jest.fn() }));
-jest.mock('@libum-llc/pipelines-core', () => ({
-  ...jest.requireActual('@libum-llc/pipelines-core'),
+jest.mock('@libum-llc/pipelines-core/synchronization', () => ({
+  ...jest.requireActual('@libum-llc/pipelines-core/synchronization'),
   runSynchronizeDirectoryTask: jest.fn(),
 }));
 

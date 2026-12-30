@@ -6,7 +6,7 @@ import {
   type OpenPullRequestInput,
   type PullRequestPublisher,
   type PullRequestRef,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 
 /** The shape of a pull request this module reads back from the REST API. */
 interface GitHubPullRequest {

@@ -4,12 +4,12 @@ import * as path from 'path';
 
 import { getOctokit } from '@actions/github';
 
+import type { PipelineClient } from '@libum-llc/pipelines-core';
 import {
   createQuestClient,
   validateApiKey,
   runSynchronizeDirectoryTask,
-  type PipelineClient,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 
 import { createSynchronizeDependencies } from './dependencies';
 

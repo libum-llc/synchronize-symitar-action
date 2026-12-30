@@ -8,7 +8,7 @@ import {
   getLocalDirectoryPath,
   runSynchronizeDirectoryTask,
   type SynchronizeDirectoryTaskDependencies,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 import { getInput } from './utils';
 
 function commitId(value: string | null) {
