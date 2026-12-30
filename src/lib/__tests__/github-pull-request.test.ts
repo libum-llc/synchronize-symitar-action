@@ -1,6 +1,6 @@
 import { getOctokit } from '@actions/github';
 
-import { InputError } from '@libum-llc/pipelines-core';
+import { InputError } from '@libum-llc/pipelines-core/synchronization';
 
 import { createGitHubPullRequestPublisher } from '../github-pull-request';
 

@@ -1,4 +1,4 @@
-import { QuestSessionError } from '@libum-llc/symitar';
+import { QuestSessionError } from '@libum-llc/symitar/quest';
 import * as core from '@actions/core';
 
 import {
@@ -10,7 +10,7 @@ import {
   PowerOnError,
   SymNumberError,
   ValidationError,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 
 import { run } from '../src/main';
 import { createSynchronizeDependencies } from '../src/synchronize/dependencies';
@@ -22,8 +22,8 @@ jest.mock('@actions/core');
 // `@libum-llc/pipelines-core`, because every assertion below turns on
 // `main.ts`'s `instanceof` dispatch - replacing them with fakes would make the
 // whole error-mapping suite vacuous.
-jest.mock('@libum-llc/pipelines-core', () => ({
-  ...jest.requireActual('@libum-llc/pipelines-core'),
+jest.mock('@libum-llc/pipelines-core/synchronization', () => ({
+  ...jest.requireActual('@libum-llc/pipelines-core/synchronization'),
   runSynchronizeDirectoryTask: jest.fn(),
 }));
 

@@ -1,7 +1,7 @@
 import { execFileSync } from 'child_process';
 import { tmpdir } from 'os';
 
-import { SymitarSyncMode } from '@libum-llc/symitar';
+import { SymitarSyncMode } from '@libum-llc/symitar/sync';
 
 import {
   DEFAULT_POWERON_DIRECTORY,
@@ -13,7 +13,7 @@ import {
   type RepoConfig,
   type SyncMethod,
   type SynchronizeDirectoryConfig,
-} from '@libum-llc/pipelines-core';
+} from '@libum-llc/pipelines-core/synchronization';
 
 import { getBoolInput, getInput, isValidNumber } from './utils';
 
